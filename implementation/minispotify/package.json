@@ -1,0 +1,23 @@
+{
+  "name": "minispotify",
+  "version": "1.0.0",
+  "description": "MiniSpotify: prototipe music streaming sederhana berbasis Node.js, Express, dan WebSocket.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "generate-audio": "node scripts/generate-audio.js",
+    "smoke-test": "node scripts/smoke-test.js"
+  },
+  "keywords": [
+    "client-server",
+    "music-streaming",
+    "express",
+    "websocket"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  }
+}

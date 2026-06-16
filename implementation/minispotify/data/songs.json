@@ -1,0 +1,26 @@
+[
+  {
+    "id": "song-1",
+    "title": "Ocean Lights",
+    "artist": "Demo Artist",
+    "duration": 8,
+    "genre": "Ambient",
+    "file": "ocean-lights.wav"
+  },
+  {
+    "id": "song-2",
+    "title": "City Drive",
+    "artist": "Sample Band",
+    "duration": 8,
+    "genre": "Electronic",
+    "file": "city-drive.wav"
+  },
+  {
+    "id": "song-3",
+    "title": "Morning Signal",
+    "artist": "Local Synth",
+    "duration": 8,
+    "genre": "Lo-fi",
+    "file": "morning-signal.wav"
+  }
+]

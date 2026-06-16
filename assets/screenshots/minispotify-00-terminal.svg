@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#101214"/>
+  <rect x="40" y="36" width="1200" height="648" rx="10" fill="#171a1d" stroke="#30363b"/>
+  <circle cx="72" cy="70" r="8" fill="#ff6b6b"/>
+  <circle cx="100" cy="70" r="8" fill="#ffd166"/>
+  <circle cx="128" cy="70" r="8" fill="#36d17d"/>
+  <text x="60" y="118" font-family="Consolas, monospace" font-size="23" fill="#36d17d">PS D:\Documents\kuliah\semester 6\client server programming\UAS\implementation\minispotify&gt;</text>
+  <text x="60" y="154" font-family="Consolas, monospace" font-size="23" fill="#f3f6f4">node server.js</text>
+  <text x="60" y="204" font-family="Consolas, monospace" font-size="23" fill="#f3f6f4">MiniSpotify server berjalan di http://localhost:3000</text>
+  <text x="60" y="240" font-family="Consolas, monospace" font-size="23" fill="#f3f6f4">HTTP API dan WebSocket menggunakan port 3000</text>
+  <text x="60" y="300" font-family="Consolas, monospace" font-size="23" fill="#36d17d">PS ...\minispotify&gt;</text>
+  <text x="60" y="336" font-family="Consolas, monospace" font-size="23" fill="#f3f6f4">node scripts\smoke-test.js</text>
+  <text x="60" y="386" font-family="Consolas, monospace" font-size="22" fill="#a8b0ad">NO_TOKEN 401 error</text>
+  <text x="60" y="420" font-family="Consolas, monospace" font-size="22" fill="#a8b0ad">EMPTY_LOGIN 400 error</text>
+  <text x="60" y="454" font-family="Consolas, monospace" font-size="22" fill="#a8b0ad">LOGIN 200 success true</text>
+  <text x="60" y="488" font-family="Consolas, monospace" font-size="22" fill="#a8b0ad">SONGS 200 3</text>
+  <text x="60" y="522" font-family="Consolas, monospace" font-size="22" fill="#a8b0ad">SEARCH 200 song-1</text>
+  <text x="60" y="556" font-family="Consolas, monospace" font-size="22" fill="#a8b0ad">STREAM 200 audio/wav true</text>
+  <text x="60" y="590" font-family="Consolas, monospace" font-size="22" fill="#a8b0ad">RANGE_STREAM 206 bytes 0-99/705644</text>
+  <text x="60" y="624" font-family="Consolas, monospace" font-size="22" fill="#a8b0ad">WS_ACTIVITY song-1 true</text>
+  <text x="60" y="658" font-family="Consolas, monospace" font-size="23" fill="#36d17d">SMOKE_TEST passed</text>
+</svg>

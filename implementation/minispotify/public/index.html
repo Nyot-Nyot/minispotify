@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MiniSpotify</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Client-Server Music Streaming</p>
+          <h1>MiniSpotify</h1>
+          <p class="intro">Login, jelajahi katalog lagu, putar audio dari server, dan lihat aktivitas real-time dari client lain.</p>
+        </div>
+        <div class="connection" id="connectionStatus">Realtime: menghubungkan...</div>
+      </section>
+
+      <section class="panel auth-panel" id="authPanel">
+        <div>
+          <h2>Login</h2>
+          <p>Gunakan username sederhana untuk mendapatkan token akses demo.</p>
+        </div>
+        <form id="loginForm" class="inline-form">
+          <input id="usernameInput" name="username" type="text" maxlength="32" placeholder="Username" autocomplete="username">
+          <button type="submit">Masuk</button>
+        </form>
+        <p class="feedback" id="loginFeedback"></p>
+      </section>
+
+      <section class="dashboard is-disabled" id="dashboard">
+        <section class="panel player-panel">
+          <div>
+            <p class="eyebrow">Now Playing</p>
+            <h2 id="nowPlayingTitle">Belum ada lagu</h2>
+            <p id="nowPlayingMeta">Pilih lagu dari katalog.</p>
+          </div>
+          <audio id="audioPlayer" controls></audio>
+        </section>
+
+        <section class="panel">
+          <div class="section-header">
+            <div>
+              <h2>Katalog Lagu</h2>
+              <p id="songCount">0 lagu tersedia</p>
+            </div>
+            <form id="searchForm" class="inline-form search-form">
+              <input id="searchInput" type="search" maxlength="80" placeholder="Cari judul, artis, atau genre">
+              <button type="submit">Cari</button>
+              <button type="button" class="secondary" id="resetSearchButton">Reset</button>
+            </form>
+          </div>
+          <div class="song-grid" id="songList"></div>
+        </section>
+
+        <section class="panel activity-panel">
+          <div class="section-header">
+            <div>
+              <h2>Aktivitas Real-Time</h2>
+              <p>Status pemutaran dari client lain melalui WebSocket.</p>
+            </div>
+          </div>
+          <ul id="activityList" class="activity-list"></ul>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

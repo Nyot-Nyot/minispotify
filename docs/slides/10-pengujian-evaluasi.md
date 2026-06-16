@@ -1,101 +1,95 @@
 # Slide 10: Pengujian dan Evaluasi
 
-## Pengantar
+## Pendekatan Pengujian
 
-Pengujian MiniSpotify dilakukan menggunakan pendekatan black-box testing, yaitu menguji sistem dari sisi input dan output tanpa memeriksa detail internal kode program. Pendekatan ini dipilih agar pengujian berfokus pada perilaku sistem sebagaimana yang akan dialami pengguna atau client.
+MiniSpotify diuji menggunakan black-box testing: sistem diuji dari input dan output tanpa memeriksa detail internal kode. Pengujian mencakup skenario normal, skenario batas, dan skenario error pada seluruh fitur inti.
 
-Pengujian mencakup seluruh fitur inti: login, daftar lagu, pencarian, streaming audio, dan komunikasi WebSocket. Selain skenario normal, pengujian juga mencakup skenario batas dan skenario error untuk memastikan sistem memberikan respons yang terkontrol.
+## Smoke Test
 
-## Lingkungan Pengujian
+Sebuah script smoke test menjalankan seluruh skenario secara otomatis:
 
-Pengujian dilakukan pada lingkungan berikut:
+```javascript
+async function run() {
+  const noToken = await json("/api/songs");
+  assert(noToken.status === 401, "GET /api/songs tanpa token harus 401");
 
-- **Sistem Operasi**: Windows 11
-- **Runtime**: Node.js
-- **Server**: Express.js + ws pada localhost port 3000
-- **Client**: Browser web dan script smoke test
-- **Network**: Localhost (127.0.0.1)
+  const login = await json("/api/login", {
+    method: "POST", body: JSON.stringify({ username: "dzaki" })
+  });
+  assert(login.status === 200 && login.body.data.token,
+    "Login valid harus menghasilkan token");
 
-## Skenario dan Hasil Pengujian
+  const songs = await json("/api/songs", {
+    headers: { authorization: `Bearer ${login.body.data.token}` }
+  });
+  assert(songs.status === 200 && songs.body.data.length === 3,
+    "Daftar lagu harus berisi 3 item");
 
-### Pengujian Login
+  const search = await json("/api/search?q=ocean", {
+    headers: { authorization: `Bearer ${login.body.data.token}` }
+  });
+  assert(search.status === 200 && search.body.data[0].id === "song-1",
+    "Search ocean harus menemukan song-1");
 
-| Skenario | Input | Hasil Diharapkan | Hasil Aktual | Status |
-|----------|-------|------------------|--------------|--------|
-| Login dengan username valid | `{ "username": "dzaki" }` | 200 OK, token dikembalikan | 200 OK, token diterima | Lulus |
-| Login dengan username kosong | `{ "username": "" }` | 400 Bad Request | 400 Bad Request | Lulus |
-| Login tanpa body | `{}` | 400 Bad Request | 400 Bad Request | Lulus |
+  const rangeStream = await fetch(`/stream/song-1?token=...`, {
+    headers: { range: "bytes=0-99" }
+  });
+  assert(rangeStream.status === 206,
+    "Range request stream harus 206");
+}
+```
 
-### Pengujian Autentikasi
+Setiap langkah menggunakan `assert` yang akan menghentikan eksekusi jika kondisi tidak terpenuhi. Hasil smoke test divisualisasikan pada terminal:
 
-| Skenario | Input | Hasil Diharapkan | Hasil Aktual | Status |
-|----------|-------|------------------|--------------|--------|
-| Akses endpoint tanpa token | GET `/api/songs` tanpa header | 401 Unauthorized | 401 Unauthorized | Lulus |
-| Akses endpoint dengan token valid | GET `/api/songs` dengan `Authorization: Bearer <token>` | 200 OK | 200 OK | Lulus |
+![Terminal server dan smoke test](<../../assets/screenshots/minispotify-00-terminal.svg>)
 
-### Pengujian Daftar Lagu
+## Alur Pengujian
 
-| Skenario | Input | Hasil Diharapkan | Hasil Aktual | Status |
-|----------|-------|------------------|--------------|--------|
-| Mengambil daftar lagu | GET `/api/songs` | 200 OK, 3 lagu | 200 OK, 3 item | Lulus |
-| Format data lagu | - | Object dengan `id`, `title`, `artist`, `streamUrl` | Format sesuai | Lulus |
+```mermaid
+flowchart LR
+    A["Server berjalan"] --> B["Login valid\n200 + token"]
+    B --> C["Login kosong\n400"]
+    C --> D["Daftar lagu\n200, 3 item"]
+    D --> E["Pencarian\n200, song-1"]
+    E --> F["Stream audio\n200, audio/wav"]
+    F --> G["Range request\n206 Partial Content"]
+    G --> H["Stream invalid\n404"]
+    H --> I["WebSocket\nbroadcast diterima"]
+    I --> J["Semua lulus"]
+```
 
-### Pengujian Pencarian
+## Hasil Seluruh Skenario
 
-| Skenario | Input | Hasil Diharapkan | Hasil Aktual | Status |
-|----------|-------|------------------|--------------|--------|
-| Pencarian dengan kata kunci cocok | GET `/api/search?q=ocean` | 200 OK, hasil ditemukan | 200 OK, `song-1` | Lulus |
-| Pencarian tanpa query | GET `/api/search?q=` | 400 Bad Request | 400 Bad Request | Lulus |
+| Fitur | Skenario | Status | Kode |
+|-------|----------|--------|------|
+| Login | username valid | Lulus | 200 |
+| Login | username kosong | Lulus | 400 |
+| Login | tanpa body | Lulus | 400 |
+| Login | panjang > 32 | Lulus | 400 |
+| Login | karakter khusus | Lulus | 400 |
+| Autentikasi | tanpa token | Lulus | 401 |
+| Autentikasi | token valid | Lulus | 200 |
+| Daftar lagu | 3 item, format lengkap | Lulus | 200 |
+| Pencarian | kata kunci cocok | Lulus | 200 |
+| Pencarian | query kosong | Lulus | 400 |
+| Streaming | lagu valid | Lulus | 200 |
+| Streaming | range request | Lulus | 206 |
+| Streaming | ID tidak valid | Lulus | 404 |
+| Streaming | path traversal | Lulus | 404 |
+| WebSocket | koneksi + system message | Lulus | - |
+| WebSocket | broadcast now playing | Lulus | - |
+| WebSocket | tipe pesan tidak dikenal | Lulus | - |
 
-### Pengujian Streaming Audio
+## Evaluasi dan Keterbatasan
 
-| Skenario | Input | Hasil Diharapkan | Hasil Aktual | Status |
-|----------|-------|------------------|--------------|--------|
-| Stream lagu valid | GET `/stream/song-1?token=...` | 200 OK, `Content-Type: audio/wav` | 200 OK, `audio/wav` | Lulus |
-| Stream dengan range request | GET `/stream/song-1?token=...`, header `Range: bytes=0-99` | 206 Partial Content | 206, `Content-Range` sesuai | Lulus |
-| Stream ID tidak valid | GET `/stream/not-found?token=...` | 404 Not Found | 404 Not Found | Lulus |
+**Berhasil**: seluruh fitur inti berjalan sesuai rancangan. Validasi input pada login berfungsi dengan tiga lapis pemeriksaan. Range request pada streaming menghasilkan 206 Partial Content sehingga browser dapat melakukan seeking. Path traversal berhasil dicegah melalui validasi `songId`. WebSocket broadcast bekerja secara asinkron antar client.
 
-### Pengujian WebSocket
-
-| Skenario | Input | Hasil Diharapkan | Hasil Aktual | Status |
-|----------|-------|------------------|--------------|--------|
-| Koneksi WebSocket | `ws://localhost:3000` | Pesan `system` diterima | Pesan system diterima | Lulus |
-| Broadcast now playing | Client A kirim `now_playing` | Client B terima activity | Client B terima `song-1` | Lulus |
-| Pesan tidak dikenal | `{ "type": "unknown" }` | Pesan error dari server | Error dikembalikan | Lulus |
-
-## Evaluasi Hasil
-
-Berdasarkan hasil pengujian, seluruh fitur inti MiniSpotify berjalan sesuai dengan yang dirancang:
-
-1. **Login**: validasi username berjalan dengan tiga lapis pemeriksaan. Input kosong, panjang berlebih, dan karakter tidak diizinkan berhasil ditolak.
-2. **Autentikasi**: endpoint yang memerlukan token berhasil memblokir request tanpa token. Token dapat dikirim melalui header Authorization maupun query string.
-3. **Daftar lagu**: server berhasil mengembalikan metadata tiga lagu dalam format JSON.
-4. **Pencarian**: filter berdasarkan judul, artis, atau genre berjalan sesuai kata kunci.
-5. **Streaming audio**:
-   - File audio WAV berhasil dikirim dengan status 200.
-   - Range request menghasilkan status 206 Partial Content dengan byte range yang sesuai, yang memungkinkan browser melakukan seeking pada audio player.
-   - Path traversal berhasil dicegah dengan validasi `songId` dan path resolution.
-6. **WebSocket**:
-   - Koneksi WebSocket berhasil terbentuk setelah handshake HTTP.
-   - Broadcast aktivitas `now_playing` berhasil diterima oleh client lain.
-   - Pesan WebSocket dengan tipe tidak dikenal ditolak dengan pesan error yang jelas.
-
-## Keterbatasan Pengujian
-
-Pengujian yang dilakukan memiliki beberapa keterbatasan:
-
-1. **Lingkungan lokal**: server berjalan pada localhost, sehingga latensi jaringan dan kondisi koneksi tidak diuji.
-2. **Konkurensi terbatas**: pengujian dilakukan dengan dua client WebSocket. Skenario dengan jumlah client besar tidak diuji.
-3. **Tidak ada pengujian keamanan lanjutan**: penetrasi testing, uji injection lanjutan, atau simulasi serangan DoS tidak dilakukan.
-4. **File audio terbatas**: pengujian streaming menggunakan file WAV kecil (kurang dari 1 MB). Streaming file besar atau format audio lain tidak diuji.
-5. **Durasi pengujian singkat**: server tidak diuji dalam sesi yang panjang untuk mendeteksi kebocoran memori atau penurunan performa.
+**Keterbatasan**: pengujian dilakukan pada localhost (tanpa latensi jaringan), konkurensi terbatas (2 client), tidak ada pengujian keamanan lanjutan (penetration test, DoS), file audio kecil (< 1 MB), dan durasi pengujian singkat (tanpa deteksi kebocoran memori).
 
 ## Ringkasan untuk Ditampilkan di Slide
 
-Jika dipadatkan menjadi satu slide presentasi, poin utama yang dapat ditampilkan adalah:
-
-1. Pengujian black-box dilakukan pada lima fitur inti: login, daftar lagu, pencarian, streaming, dan WebSocket.
-2. Seluruh skenario normal berjalan sesuai rancangan.
-3. Skenario error dan skenario batas memberikan respons yang terkontrol (400, 401, 404, 416).
-4. Range request pada streaming audio berhasil menghasilkan status 206 Partial Content.
-5. WebSocket broadcast berhasil mengirim aktivitas antar client.
+1. Pengujian black-box mencakup 17 skenario pada 5 fitur inti.
+2. Seluruh skenario normal, batas, dan error memberikan respons terkontrol (200, 206, 400, 401, 404).
+3. Range request pada streaming audio berhasil menghasilkan 206 Partial Content.
+4. WebSocket broadcast berhasil mengirim aktivitas antar client.
+5. Keterbatasan utama: lingkungan lokal, konkurensi terbatas, dan tidak ada uji keamanan lanjutan.

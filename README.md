@@ -53,13 +53,13 @@ Setiap slide membahas aspek spesifik dari arsitektur client-server dan implement
 | 7 | [Aspek Keamanan](docs/slides/07-keamanan.md) | Selesai |
 | 8 | [Desain Implementasi](docs/slides/08-desain-implementasi.md) | Selesai |
 | 9 | [Hasil dan Demonstrasi](docs/slides/09-hasil-demonstrasi.md) | Selesai |
-| 10 | [Pengujian dan Evaluasi](docs/slides/10-pengujian-evaluasi.md) | Belum |
-| 11 | [Pembahasan](docs/slides/11-pembahasan.md) | Belum |
-| 12 | [Kesimpulan dan Saran](docs/slides/12-kesimpulan-saran.md) | Belum |
-| 13 | [Daftar Pustaka](docs/slides/13-daftar-pustaka.md) | Belum |
-| 14 | [Lampiran](docs/slides/14-lampiran.md) | Belum |
+| 10 | [Pengujian dan Evaluasi](docs/slides/10-pengujian-evaluasi.md) | Selesai |
+| 11 | [Pembahasan](docs/slides/11-pembahasan.md) | Selesai |
+| 12 | [Kesimpulan dan Saran](docs/slides/12-kesimpulan-saran.md) | Selesai |
+| 13 | [Daftar Pustaka](docs/slides/13-daftar-pustaka.md) | Selesai |
+| 14 | [Lampiran](docs/slides/14-lampiran.md) | Selesai |
 
-Akumulasi nilai dari **project-plan.md** hingga slide **08-desain-implementasi.md** dan **09-hasil-demonstrasi.md** membentuk kerangka akademik proyek ini.
+Keempat belas slide, bersama **project-plan.md** dan prototipe **MiniSpotify**, membentuk kerangka akademik utuh proyek ini.
 
 ---
 
